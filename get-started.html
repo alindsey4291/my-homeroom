@@ -331,6 +331,7 @@
     margin-bottom: 0.85rem;
   }
   .btn-cta:hover { background: var(--terra-light); transform: translateY(-1px); }
+  .cta-note { font-size: 0.8rem; color: var(--muted); text-align: center; margin: -0.25rem 0 0.85rem; }
 
   .btn-restart {
     display: block; width: 100%;
@@ -474,7 +475,6 @@
   <a href="index.html" class="nav-logo">My Homeroom</a>
   <a href="index.html" class="nav-back">Back to home</a>
   <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
-    <a href="https://myhomeroom.softr.app/log-in" style="font-size:0.88rem;color:var(--muted);text-decoration:none;">Log In</a>
 </nav>
 <div class="mobile-nav" id="mobile-nav">
   <button class="mobile-nav-close" id="mobile-close">&#10005;</button>
@@ -564,7 +564,7 @@
         <div class="option-radio"></div>
         <div class="option-content">
           <div class="option-label">Not sure yet</div>
-          <div class="option-desc">We'll figure it out together on our consultation call</div>
+          <div class="option-desc">We'll figure it out together over email</div>
         </div>
       </div>
     </div>
@@ -743,7 +743,8 @@
         <div class="result-item"><div class="result-check">&#10003;</div>Session summaries after every visit</div>
         <div class="result-item"><div class="result-check">&#10003;</div>Free educator rematch if the first match is not quite right</div>
       </div>
-      <a href="https://myhomeroom.softr.app/get-started" class="btn-cta">This looks right — let's get started &#8594;</a>
+      <a href="mailto:hello@myhomeroom.org?subject=Find%20Support%20for%20My%20Family" class="btn-cta">This looks right — email us to get started &#8594;</a>
+      <p class="cta-note">Opens an email to hello@myhomeroom.org with your answers included.</p>
       <button class="btn-restart" onclick="restart()">Start over</button>
       <div class="other-plans">
         <span class="other-plans-label">Compare all plans</span>
@@ -781,7 +782,8 @@
       <div class="result-note">
         <strong>Educator take-home:</strong> $416/month — Your educator keeps 80% of every session. My Homeroom retains 20% to operate the matching, vetting, and support service.
       </div>
-      <a href="https://myhomeroom.softr.app/get-started" class="btn-cta">This looks right — let's get started →</a>
+      <a href="mailto:hello@myhomeroom.org?subject=Find%20Support%20for%20My%20Family" class="btn-cta">This looks right — email us to get started &#8594;</a>
+      <p class="cta-note">Opens an email to hello@myhomeroom.org with your answers included.</p>
       <button class="btn-restart" onclick="restart()">Start over</button>
       <div class="other-plans">
         <span class="other-plans-label">Compare all plans</span>
@@ -819,7 +821,8 @@
       <div class="result-note">
         <strong>Educator take-home:</strong> $583/month — Your educator keeps 80% of every session. My Homeroom retains 20% to operate the matching, vetting, and support service.
       </div>
-      <a href="https://myhomeroom.softr.app/get-started" class="btn-cta">This looks right — let's get started →</a>
+      <a href="mailto:hello@myhomeroom.org?subject=Find%20Support%20for%20My%20Family" class="btn-cta">This looks right — email us to get started &#8594;</a>
+      <p class="cta-note">Opens an email to hello@myhomeroom.org with your answers included.</p>
       <button class="btn-restart" onclick="restart()">Start over</button>
       <div class="other-plans">
         <span class="other-plans-label">Compare all plans</span>
@@ -858,7 +861,8 @@
       <div class="result-note">
         <strong>Educator take-home:</strong> $767/month — Your educator keeps 80% of every session. My Homeroom retains 20% to operate the matching, vetting, and support service.
       </div>
-      <a href="https://myhomeroom.softr.app/get-started" class="btn-cta">This looks right — let's get started →</a>
+      <a href="mailto:hello@myhomeroom.org?subject=Find%20Support%20for%20My%20Family" class="btn-cta">This looks right — email us to get started &#8594;</a>
+      <p class="cta-note">Opens an email to hello@myhomeroom.org with your answers included.</p>
       <button class="btn-restart" onclick="restart()">Start over</button>
       <div class="other-plans">
         <span class="other-plans-label">Compare all plans</span>
@@ -975,6 +979,44 @@
     if (btn) btn.disabled = selected.length === 0;
   }
 
+
+  // Email-first: build a mailto link from the quiz answers
+  const LABELS = {
+    1: { '1': '1 child', '2': '2 children', '3': '3 or more children' },
+    3: { tier0: '1 session per week', tier1: '2 sessions per week', tier2: '3 sessions per week', tier3: '4 or more sessions per week' },
+    5: { early: 'Early Elementary (K-2)', 'upper-elem': 'Upper Elementary (3-5)', middle: 'Middle School (6-8)', high: 'High School (9-12)' },
+    6: { 'weekday-afternoon': 'Weekday afternoons', 'weekday-evening': 'Weekday evenings', weekend: 'Weekend mornings', 'school-day': 'School day / flexible' }
+  };
+  const SERVICE_LABELS = { academic: 'Academic Support', homeschool: 'Homeschool Guidance', enrichment: 'Enrichment', notsure: 'Not sure yet' };
+
+  function buildMailto(card) {
+    const plan = card.querySelector('.result-tier').textContent.trim().replace(/^The\s+/, '');
+    const price = card.querySelector('.result-price').textContent.trim();
+    const lines = [
+      'Hi My Homeroom team,',
+      '',
+      "I'd like to get started with the " + plan + " (" + price + "/month). Here is a little about us:",
+      ''
+    ];
+    const svc = Array.isArray(answers['2']) ? answers['2'].map(v => SERVICE_LABELS[v] || v).join(', ') : '';
+    if (answers['1']) lines.push('Children needing support: ' + LABELS[1][answers['1']]);
+    if (svc) lines.push('Type of support: ' + svc);
+    if (answers['3']) lines.push('Sessions: ' + LABELS[3][answers['3']]);
+    if (answers['4']) lines.push('Session length: ' + answers['4'] + ' minutes');
+    if (answers['5']) lines.push('Grade level: ' + LABELS[5][answers['5']]);
+    if (answers['6']) lines.push('Preferred times: ' + LABELS[6][answers['6']]);
+    lines.push('Zip code: ', 'Using ESA+? (yes/no): ', '', 'Thank you!');
+    return 'mailto:hello@myhomeroom.org?subject=' + encodeURIComponent('Interested in the ' + plan) +
+           '&body=' + encodeURIComponent(lines.join('\n'));
+  }
+
+  function updateCtas() {
+    document.querySelectorAll('.result-card').forEach(card => {
+      const cta = card.querySelector('.btn-cta');
+      if (cta) cta.href = buildMailto(card);
+    });
+  }
+
   function updateProgress(step) {
     const pct = Math.round(((step - 1) / 6) * 100);
     document.getElementById('progress-fill').style.width = pct + '%';
@@ -1014,7 +1056,7 @@
       academic: 'Academic Support',
       homeschool: 'Homeschool Guidance',
       enrichment: 'Enrichment',
-      notsure: 'To be determined on consultation call'
+      notsure: 'To be determined together over email'
     };
     let serviceLabel = 'Your selected services';
     if (Array.isArray(services) && services.length > 0) {
@@ -1037,6 +1079,8 @@
     document.getElementById(`r${tierNum}-sessions`).textContent = sesLabel;
     document.getElementById(`r${tierNum}-service`).textContent = serviceLabel;
 
+    updateCtas();
+
     // Hide questions, show result
     document.querySelector('.question-card.active').classList.remove('active');
     document.getElementById(resultId).classList.add('active');
@@ -1051,6 +1095,7 @@
   }
 
   function forceResult(id) {
+    updateCtas();
     document.querySelectorAll('.result-card').forEach(r => r.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     window.scrollTo({ top: 200, behavior: 'smooth' });
